@@ -25,7 +25,7 @@ body{overflow-x:hidden;min-height:100vh}
 body::before,body::after{content:"";position:fixed;z-index:-1;width:300px;height:300px;border-radius:50%;filter:blur(70px);opacity:.35;background:#2F7DF6;top:-60px;left:-90px;animation:float 9s ease-in-out infinite alternate}
 body::after{background:#22C58B;top:auto;left:auto;bottom:40px;right:-110px;animation-delay:-4s}
 @keyframes float{to{transform:translate(50px,70px) scale(1.2);border-radius:40% 60% 55% 45%}}
-html,body{overflow-x:clip}main{touch-action:pan-y;min-height:100vh}
+main{touch-action:pan-y;min-height:100vh}
 .card{background:color-mix(in srgb,var(--card) 80%,transparent);border:1px solid #ffffff30;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 28px #0b1f3a24}
 .hero{background:linear-gradient(135deg,#0B1F3A,#163a72 55%,#0f6f63);background-size:200% 200%;animation:flow 7s ease-in-out infinite alternate}
 @keyframes flow{to{background-position:100% 100%}}
@@ -151,17 +151,27 @@ main{transition:translate .32s cubic-bezier(.22,1,.36,1)}
 .drag::before,.drag::after,.drag .hero{animation-play-state:paused}
 .in>*{animation-duration:.35s;animation-delay:calc(min(var(--i,0),5)*30ms)}
 </style>
-
-<style>#pill{transition:none!important;animation:none!important}</style>
-<style>body::before,body::after,html::after{animation:none!important;filter:none!important}
-.hero{animation:none!important}
-nav,#top *,.card,.li{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-nav{background:var(--card)!important;contain:layout style}</style>
+<style>/* smooth performance */
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body::before,body::after,html::after,.hero{animation:none!important;will-change:auto!important}
+nav{background:color-mix(in srgb,var(--card) 96%,transparent)!important}
+#top{background:color-mix(in srgb,var(--bg) 94%,transparent)!important}
+button,a,input,select{touch-action:manipulation}
+</style>
+<style>/* premium select */
+main select,.full select{-webkit-appearance:none;appearance:none;min-height:52px;padding:14px 44px 14px 16px!important;border-radius:18px!important;border:1px solid #007AFF40!important;font-weight:600;cursor:pointer;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23007AFF' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 18px center!important;box-shadow:0 4px 14px #007AFF1a;color:inherit}
+.sheet{position:fixed;inset:0;z-index:40;background:#0007;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{width:100%;max-width:440px;max-height:70%;overflow:auto;box-sizing:border-box;background:var(--card);border-radius:30px 30px 0 0;padding:10px 14px calc(18px + env(safe-area-inset-bottom));animation:up .25s ease-out;text-align:left}
+.sheet>div::before{content:"";display:block;width:40px;height:5px;border-radius:5px;background:#8886;margin:0 auto 14px}
+.sheet button{display:flex;justify-content:space-between;width:100%;margin:6px 0;padding:16px;border:1px solid #8882;border-radius:18px;background:transparent;color:var(--sc);font-size:16px;box-shadow:none}
+.sheet button[aria-selected=true]{background:#007AFF1f;border-color:#007AFF;color:#007AFF;font-weight:700}
+.sheet button[aria-selected=true]::after{content:"✓"}
+</style>
 </head><body><div id="splash" class="full"><div class="boot"><i style="--a:0deg;--c:#4DA3FF;--d:0.00s"></i><i style="--a:45deg;--c:#22D3A5;--d:0.05s"></i><i style="--a:90deg;--c:#FFD25A;--d:0.10s"></i><i style="--a:135deg;--c:#FF7AA2;--d:0.15s"></i><i style="--a:180deg;--c:#4DA3FF;--d:0.20s"></i><i style="--a:225deg;--c:#22D3A5;--d:0.25s"></i><i style="--a:270deg;--c:#FFD25A;--d:0.30s"></i><i style="--a:315deg;--c:#FF7AA2;--d:0.35s"></i><span class="wave"></span><div class="mark"><em>₹</em><b>R4B</b></div></div><p class="sub">Len-den, saaf hisaab</p>
 <footer><span>Powered by</span><strong>RAHUL</strong><span>Private Limited</span></footer></div><div id="top"><div class="ur"><button id="bk" onclick="buzz(40);back()" aria-label="Wapas"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="fw" onclick="buzz(40);history.forward()" aria-label="Aage"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><select id="ls" onchange="setLang(this.value)" aria-label="Bhasha chunein"></select></div><button id="th" onclick="theme()" aria-label="Dark ya light mode"></button><main id="app"></main><nav id="nav"></nav>
 <script>
 const KEY="byaj-hisaab",$=i=>document.getElementById(i),app=$("app");
-let data=[],tab="home",open=null,exp="",canSave=true;
+var swiped=false;let data=[],tab="home",open=null,exp="",canSave=true;
 try{data=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){canSave=false}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));canSave=true}catch(e){canSave=false;alert("Save nahi hua. Browser storage band hai.")}};
 const rs=n=>"₹"+(Math.round(n*100)/100).toLocaleString("en-IN");
@@ -229,8 +239,8 @@ function pay(){const l=data.find(x=>x.id==open),amt=+val("pa"),date=val("pd");
  l.pays=t.pays;save();render()}
 function unpay(i){if(confirm("Ye wapsi hatayein?")){data.find(x=>x.id==open).pays.splice(i,1);save();render()}}
 function del(){if(confirm("Poora khata delete karein?")){data=data.filter(x=>x.id!=open);save();go("home")}}
-function emi(){return `<h2>EMI calculator</h2><div class="card">${field("ep","Loan rakam (₹)","number")}${field("er","Byaj (% per saal)","number")}${field("en","Kitne mahine","number")}<button class="p" onclick="doEmi()">EMI nikalein</button><div id="eo"></div></div>`}
-function doEmi(){const P=+val("ep"),r=val("er")/1200,n=+val("en");
+function emi(){return `<h2>EMI calculator</h2><div class="card">${field("ep","Loan rakam (₹)","number")}${field("er","Byaj dar (%)","number")}<label>Byaj kis hisaab se<select id="ep2"><option value="m">Per mahina</option><option value="y">Per saal</option></select></label>${field("en","Kitne mahine","number")}<button class="p" onclick="doEmi()">EMI nikalein</button><div id="eo"></div></div>`}
+function doEmi(){const P=+val("ep"),r=val("er")/($("ep2").value=="y"?1200:100),n=+val("en");
  if(!(P>0&&r>=0&&n>=1&&Number.isInteger(n)))return $("eo").textContent=trs("Teeno khaane sahi bharein.");
  const e=r?P*r/(1-Math.pow(1+r,-n)):P/n;
  $("eo").innerHTML=`<h2>${rs(e)} / mahina</h2>Kul byaj ${rs(e*n-P)}<br>Kul wapsi ${rs(e*n)}<p class="m">Reducing balance tarika (bank jaisa).</p>`;tr($("eo"))}
@@ -290,7 +300,32 @@ for(const f of ["alert","confirm"]){const o=globalThis[f];globalThis[f]=m=>o.cal
 function tr(el){if(!L[lang])return;const k=W.concat(W2),t=L[lang].split("|").concat(M[lang].split("|")),w=document.createTreeWalker(el,4);let n;while(n=w.nextNode()){if(n.parentElement?.closest("[translate=no]"))continue;n.nodeValue=trs(n.nodeValue);const x=n.nodeValue.trim(),i=k.indexOf(x);if(i>=0)n.nodeValue=n.nodeValue.replace(x,t[i])}
  const q=el.querySelector("#q");if(q)q.placeholder=t[k.indexOf("Naam ya phone se dhundhein")]}
 function setPin(){const p=val("pin");if(!/^\d{4}$/.test(p))return alert("4 ank ka PIN daalein.");if(confirm("PIN bhool gaye to app nahi khulega. Pehle backup le liya? PIN lagayein?")){store("pin",p);alert("PIN lag gaya")}}
-function lock(){if(!get("pin"))return;const d=document.createElement("div");d.className="full";d.style.zIndex=15;d.innerHTML='<h2>PIN daalein</h2><input type="password" inputmode="numeric" maxlength="4">';d.lastChild.oninput=e=>{if(e.target.value==get("pin"))d.remove()};document.body.append(d);tr(d);app.inert=$("nav").inert=true;new MutationObserver((_,o)=>{if(!d.isConnected){app.inert=$("nav").inert=false;o.disconnect()}}).observe(document.body,{childList:true})}
+const SQ=["Aapke pehle school ka naam?","Aapka janm kis shehar mein hua?","Aapke bachpan ke dost ka naam?","Aapki pasandida mithai?"];
+const user=()=>{try{return JSON.parse(get("user"))}catch(e){return null}};
+const mob=v=>v.replace(/\D/g,"").slice(-10),ans=v=>v.trim().toLowerCase().replace(/\s+/g," ");
+const inp=(i,p,t="text",x="")=>`<input id="${i}" type="${t}" placeholder="${p}" aria-label="${p}" ${x}>`;
+const pinInp=(i,p)=>inp(i,p,"password",'inputmode="numeric" maxlength="4" autocomplete="off"');
+function lock(){const u=user(),old=get("pin");if(u&&!old)return;
+  const d=document.createElement("div");d.className="full";d.style.cssText="z-index:15;overflow:auto;place-content:safe center;gap:10px";
+  app.inert=$("nav").inert=true;document.body.append(d);
+  const done=()=>{d.remove();app.inert=$("nav").inert=false;render()};
+  const show=h=>{d.innerHTML=h;tr(d)};
+  const q=s=>d.querySelector(s);
+  const login=()=>{show(`<h2>PIN daalein</h2>${pinInp("lp1","4 ank ka PIN")}${u?'<button id="fg">PIN bhool gaye?</button>':""}`);
+    q("#lp1").oninput=e=>{if(e.target.value==get("pin"))u?done():register()};
+    if(u)q("#fg").onclick=forgot};
+  const register=()=>{show(`<h2>Registration</h2>${inp("rn","Aapka naam")}${inp("rm","Mobile number","tel",'maxlength="14"')}<select id="rq" aria-label="Security sawaal">${SQ.map((x,i)=>`<option value="${i}">${x}</option>`).join("")}</select>${inp("ra","Jawab")}${pinInp("r1","Naya PIN (4 ank)")}${pinInp("r2","PIN dobara daalein")}<button class="p" id="rs">Register karein</button>`);
+    q("#rs").onclick=()=>{const n=val("rn").trim(),m=mob(val("rm")),a=ans(val("ra")),p=val("r1");
+      if(!n||m.length!=10||!a)return alert("Naam, 10 ank ka mobile aur jawab bharein.");
+      if(!/^\d{4}$/.test(p)||p!=val("r2"))return alert("Dono jagah same 4 ank ka PIN daalein.");
+      store("user",JSON.stringify({n,m,q:+val("rq"),a}));store("pin",p);if(user()&&get("pin")==p)done()}};
+  const forgot=()=>{show(`<h2>PIN reset</h2>${inp("fm","Registered mobile number","tel",'maxlength="14"')}<p>${SQ[u.q]}</p>${inp("fa","Jawab")}${pinInp("f1","Naya PIN (4 ank)")}${pinInp("f2","PIN dobara daalein")}<button class="p" id="fs">PIN badlein</button><button id="fb">Wapas</button>`);
+    q("#fb").onclick=login;
+    q("#fs").onclick=()=>{const p=val("f1");
+      if(mob(val("fm"))!=u.m||ans(val("fa"))!=u.a)return alert("Mobile number ya jawab galat hai.");
+      if(!/^\d{4}$/.test(p)||p!=val("f2"))return alert("Dono jagah same 4 ank ka PIN daalein.");
+      store("pin",p);if(get("pin")==p){alert("PIN badal gaya");done()}}};
+  u||old?(old?login():register()):register()}
 function wa(){const l=data.find(x=>x.id==open),p=l.phone.replace(/\D/g,"").slice(-10);if(p.length<10)return alert("10 ank ka mobile number jodein.");window.open("https://wa.me/91"+p+"?text="+encodeURIComponent(lang=="English"?`Hello ${l.name}, ${rs(calc(l).due)} is due as of ${dmy(today())}. Please make the payment.`:`Namaste ${l.name} ji, ${dmy(today())} tak aapka ${rs(calc(l).due)} baaki hai. Kripya bhugtan karein.`))}
 function csv(){const q=v=>'"'+String(v??"").replace(/^(?=[=+\-@\t\r])/,"'").replace(/"/g,'""')+'"';const rows=[["Naam","Mobile","Pata","Aadhaar","PAN","Diya","Tareekh","Dar","Per","Byaj","Wapas","Baaki"],...data.map(l=>{const c=calc(l);return[l.name,l.phone,l.addr,l.aadhaar,l.pan,l.amt,l.date,l.rate,l.per=="m"?"mahina":"saal",c.total.toFixed(2),c.paid,c.due.toFixed(2)]})];const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"}));a.download="byaj-report.csv";a.click()}
 const TUNES={Premium:["sine",[[131,0,2.8],[196,0,2.8],[523,.05,1.6],[659,.22,1.6],[784,.39,1.6],[988,.56,1.8],[1175,.78,2.2],[2350,.8,1.2]]],Coin:["sine",[[988,0,.3],[1319,.14,.9],[262,.1,1.6],[392,.14,1.6]]],Crystal:["sine",[[1047,0,.8],[1319,.15,.8],[1568,.3,.8],[2093,.45,1.4]]],Royal:["triangle",[[392,0,.35],[523,.25,.35],[659,.5,.35],[784,.75,1.3],[523,.75,1.3]]],Marimba:["triangle",[[523,0,.25],[784,.16,.25],[659,.32,.25],[1047,.48,.7]]],Sunrise:["sine",[[262,0,2],[330,.3,1.8],[392,.6,1.6],[494,.9,1.6],[587,1.2,1.6]]]};
@@ -325,61 +360,27 @@ function render(){
  if(tab=="home")list();
  const at=tab=="detail"?.5:TABS.findIndex(t=>t[0]==tab),now=tab+open,sel=Math.floor(at);
  [...$("nav").querySelectorAll("button")].forEach((x,i)=>x.classList.toggle("on",i==sel));
- const p=$("pill");pill(sel);
+ const p=$("pill");p.style.transform=`translateX(${sel*100}%)`;
  if(now!=view&&!popping){if(view){idx++;top_=idx;history.pushState({tab,open,i:idx},"")}else history.replaceState({tab,open,i:0},"")}
  store("last",JSON.stringify({tab,open}));
  $("bk").disabled=idx==0&&tab=="home";$("fw").disabled=idx>=top_;$("ls").value=lang;
  [...$("nav").querySelectorAll("button")].forEach((x,i)=>x.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[TABS[i][0]]}"/></svg><span>${TABS[i][1]}</span>`);
  tr(app);tr($("nav"));
  app.classList.remove("in");
- if(now!=view&&swiped){p.classList.remove("go");view=now;pos=at;app.scrollTo(0,0)}
- else if(now!=view){const first=!view;view=now;pos=at;window.scrollTo(0,0);
-  // sirf tap: screen ungli wali jagah se pop hokar nikalti hai
-  if(!first&&app.animate&&document.documentElement.dataset.anim!="off"){app.getAnimations().forEach(x=>x.cancel());
-   const r=app.getBoundingClientRect(),origin=`${tapX-r.left}px ${tapY-r.top}px`;
-   app.animate([{opacity:0,transform:"scale(.92)",transformOrigin:origin},{opacity:1,transform:"none",transformOrigin:origin}],{duration:300,easing:"cubic-bezier(.2,.8,.2,1)"})}}}
-let swiped=false,busy=false,tapX=innerWidth/2,tapY=innerHeight/2;
-addEventListener("pointerdown",e=>{tapX=e.clientX;tapY=e.clientY},{capture:true,passive:true});
-const target=d=>tab=="detail"?true:!!TABS[cur()+d];
-// Swipe: purana aur naya page saath chalte hain, naya usi taraf se aata hai
-async function swipe(d,dx,move=()=>step(d)){
- if(document.documentElement.dataset.anim=="off"||!app.animate){reset();return move()}
- busy=true;cancelAnimationFrame(raf);mode="";const w=innerWidth,r=app.getBoundingClientRect(),old=app.cloneNode(true);
- old.removeAttribute("id");old.classList.remove("in");old.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));old.querySelectorAll("*").forEach(e=>e.style.animation="none");
- old.setAttribute("aria-hidden","true");old.inert=true;
- Object.assign(old.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",margin:"0",translate:"none",transition:"none",pointerEvents:"none"});
- app.style.transition="none";app.style.translate="";document.body.classList.remove("drag");
- try{app.before(old);swiped=true;move();swiped=false;
-  const o={duration:340,easing:"cubic-bezier(.22,1,.36,1)",fill:"both"};
-  const a=old.animate([{translate:"0px"},{translate:-d*w-dx+"px"}],o),b=app.animate([{translate:d*w+dx+"px"},{translate:"0px"}],o);
-  a.pause();b.pause();await new Promise(f=>requestAnimationFrame(()=>requestAnimationFrame(f)));a.play();b.play();
-  await Promise.all([a.finished,b.finished]);b.cancel()}
- finally{swiped=false;busy=false;old.remove();app.style.transition=""}}
-// Liquid stretch: aage ka kinara tez, peeche ka dheere
-let goal=null,head=0,tail=0,prev=0,loop=0;
-function pill(x){const first=goal===null;goal=x;if(first||document.documentElement.dataset.anim=="off")head=tail=x;if(!loop){prev=performance.now();loop=requestAnimationFrame(flow)}}
-function flow(now){const t=Math.min(3,Math.max(0,now-prev)/16.7);prev=now;
- head+=(goal-head)*(1-Math.pow(.76,t));tail+=(goal-tail)*(1-Math.pow(.89,t));
- const done=Math.abs(goal-head)<.002&&Math.abs(goal-tail)<.002;if(done)head=tail=goal;
- // aage wala kinara pehle pahunchta hai, peeche wala dheere-dheere purani jagah chhodta hai
- const p=$("pill"),len=Math.abs(head-tail);
- p.style.width=`calc((100% - 16px) / 6 * ${1+len})`;
- p.style.transform=`translateX(${Math.min(head,tail)/(1+len)*100}%) scaleY(${1-Math.min(len,1)*.18})`;
- loop=done?0:requestAnimationFrame(flow)}
+ if(now!=view){app.style.setProperty("--from",at<pos?"-40px":"40px");[...app.children].forEach((c,i)=>c.style.setProperty("--i",i));p.classList.remove("go");app.style.transition="none";void app.offsetWidth;app.style.transition="";if(document.documentElement.dataset.anim!="off")app.animate(swiped?[{transform:`translateX(${at<pos?-100:100}%)`},{transform:"none"}]:[{transform:"scale(.86)",opacity:0},{transform:"none",opacity:1}],{duration:swiped?280:320,easing:swiped?"cubic-bezier(.22,1,.36,1)":"cubic-bezier(.34,1.4,.64,1)"});view=now;pos=at;app.scrollTo(0,0)}}
 function step(d){if(tab=="detail")return go(d<0?"home":"new");const n=TABS[TABS.findIndex(t=>t[0]==tab)+d];if(n)go(n[0])}
-const cur=()=>Math.max(0,TABS.findIndex(t=>t[0]==tab));
+const cur=()=>Math.max(0,TABS.findIndex(t=>t[0]==tab)),pill=x=>$("pill").style.transform=`translateX(${x*100}%)`;
 let sx,sy,st,mode="",raf=0;
 const reset=()=>{cancelAnimationFrame(raf);mode="";document.body.classList.remove("drag");app.style.translate="";pill(cur())};
-addEventListener("touchstart",e=>{const t=e.target;mode="";if(busy||e.touches.length>1||t.closest("input,textarea,select,.full,#th,#top"))return;st=e.timeStamp;sx=e.touches[0].clientX;sy=e.touches[0].clientY;mode=t.closest("nav")?"nav":"wait"},{passive:true});
+addEventListener("touchstart",e=>{const t=e.target;mode="";if(e.touches.length>1||t.closest("input,textarea,select,.full,#th,#top"))return;st=e.timeStamp;sx=e.touches[0].clientX;sy=e.touches[0].clientY;mode=t.closest("nav")?"nav":"wait"},{passive:true});
 addEventListener("touchmove",e=>{if(!mode)return;const x=e.touches[0].clientX,dx=x-sx,dy=e.touches[0].clientY-sy;
- if(mode=="wait"||mode=="nav"){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(mode=="wait"){if(Math.abs(dx)<Math.abs(dy)*1.3)return mode="";mode="page";sx=x}else mode="slide";document.body.classList.add("drag")}
+ if(mode=="wait"||mode=="nav"){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(mode=="wait"){if(Math.abs(dx)<Math.abs(dy)*1.3)return mode="";mode="page"}else mode="slide";document.body.classList.add("drag")}
  cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const n=TABS.length,clamp=v=>Math.max(0,Math.min(n-1,v));
  if(mode=="slide"){const r=$("nav").getBoundingClientRect(),w=(r.width-16)/n;pill(clamp((x-r.left-8)/w-.5))}
- else if(mode=="page"){pill(clamp(cur()-dx/innerWidth));app.style.translate=(target(dx<0?1:-1)?dx:dx*.25)+"px"}})},{passive:true});
-addEventListener("touchend",e=>{const m=mode,x=e.changedTouches[0].clientX,dx=x-sx;if(m!="page"&&m!="slide")return mode="";
- if(m=="page"&&(Math.abs(dx)>70||(Math.abs(dx)>30&&e.timeStamp-st<250))&&target(dx<0?1:-1))return swipe(dx<0?1:-1,dx);
- reset();
- if(m=="slide"){const r=$("nav").getBoundingClientRect(),i=Math.max(0,Math.min(TABS.length-1,Math.floor((x-r.left-8)/((r.width-16)/TABS.length))));const d=Math.sign(i-cur());if(d)swipe(d,0,()=>go(TABS[i][0]));else go(TABS[i][0])}},{passive:true});
+ else if(mode=="page"){pill(clamp(cur()-dx/innerWidth));app.style.translate=dx*.7+"px"}})},{passive:true});
+addEventListener("touchend",e=>{const m=mode,x=e.changedTouches[0].clientX,dx=x-sx;if(m!="page"&&m!="slide")return mode="";reset();
+ if(m=="slide"){const r=$("nav").getBoundingClientRect(),i=Math.max(0,Math.min(TABS.length-1,Math.floor((x-r.left-8)/((r.width-16)/TABS.length))));swiped=true;go(TABS[i][0]);swiped=false}
+ else if(Math.abs(dx)>70||(Math.abs(dx)>30&&e.timeStamp-st<250)){swiped=true;step(dx<0?1:-1);swiped=false}},{passive:true});
 addEventListener("touchcancel",reset,{passive:true});
 try{const x=JSON.parse(get("last"));if(valid(x)){tab=x.tab;open=x.open}}catch(e){}
 $("ls").innerHTML=Object.keys(L).map(k=>`<option>${k}</option>`).join("");
@@ -388,4 +389,22 @@ let ip=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e})
 function install(){if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)return alert("App pehle se install hai.");if(ip){ip.prompt();ip=null;return}alert("Android (Chrome): ⋮ menu → Add to Home screen / Install app.\niPhone (Safari): Share button → Add to Home Screen.")}
 function shareApp(){const url=location.href.split(/[?#]/)[0];if(navigator.share)navigator.share({title:"Byaj Hisaab",url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>alert("Link copy ho gaya")).catch(()=>alert(url));else alert(url)}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-</script></body></html>
+</script><script>
+(()=>{let y=0,x=0;
+function open(s){if(s.disabled||document.querySelector(".sheet"))return;s.blur();
+ const w=document.createElement("div"),b=document.createElement("div");w.className="sheet";w.setAttribute("role","listbox");
+ w.style.setProperty("--sc",getComputedStyle(document.body).color);b.style.color="var(--sc)";
+ [...s.options].forEach((o,i)=>{const k=document.createElement("button");k.type="button";k.textContent=o.textContent;k.setAttribute("role","option");k.setAttribute("aria-selected",i==s.selectedIndex);
+  k.onclick=()=>{w.remove();if(s.selectedIndex!=i){s.selectedIndex=i;for(const t of ["input","change"])s.dispatchEvent(new Event(t,{bubbles:true}))}};b.append(k)});
+ w.onclick=e=>{if(e.target==w)w.remove()};w.addEventListener("touchstart",e=>e.stopPropagation(),{passive:true});
+ w.append(b);document.body.append(w)}
+const sel=e=>e.target.closest&&e.target.closest("select");
+addEventListener("touchstart",e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true,capture:true});
+addEventListener("touchend",e=>{const s=sel(e),t=e.changedTouches[0];if(s&&Math.abs(t.clientX-x)<10&&Math.abs(t.clientY-y)<10){e.preventDefault();open(s)}},{passive:false});
+addEventListener("mousedown",e=>{if(sel(e))e.preventDefault()});
+addEventListener("click",e=>{const s=sel(e);if(s){e.preventDefault();open(s)}});
+addEventListener("keydown",e=>{const s=sel(e);if(s&&(e.key=="Enter"||e.key==" ")){e.preventDefault();open(s)}if(e.key=="Escape")document.querySelector(".sheet")?.remove()});
+addEventListener("popstate",()=>document.querySelector(".sheet")?.remove());
+})();
+</script>
+</body></html>
